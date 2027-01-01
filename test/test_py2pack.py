@@ -134,6 +134,30 @@ class Py2packTestCase(unittest.TestCase):
              'tests_require': ['six >= 1.9', 'foobar >= 0.1']}
         ),
         (
+            {'dependency-groups': {'dev': ['pytest>=9.0.2', 'pytest-asyncio>=1.0.0',
+                                           'pytest-httpx>=0.35.0', 'black', 'ruff', 'mypy']}},
+            {'build_requires': ['setuptools', 'wheel'],
+             'tests_require': ['pytest >= 9.0.2', 'pytest-asyncio >= 1.0.0',
+                               'pytest-httpx >= 0.35.0']}
+        ),
+        (
+            {'dependency-groups': {'Dev': ['pytest_cov>=4.1', "pytest-mock; python_version < '3'",
+                                           'pytestwatch', {'include-group': 'lint'}],
+                                   'lint': ['ruff']}},
+            {'build_requires': ['setuptools', 'wheel'],
+             'tests_require': ['pytest_cov >= 4.1']}
+        ),
+        (
+            {'dependency-groups': {'dev': ['ruff', 'pytestwatch', 'not a requirement']}},
+            {'build_requires': ['setuptools', 'wheel']}
+        ),
+        (
+            {'dependency-groups': {'dev': ['pytest>=9']},
+             'project': {'optional-dependencies': {'test': ['pytest>=8', 'hypothesis']}}},
+            {'build_requires': ['setuptools', 'wheel'], 'extras_require': {},
+             'tests_require': ['pytest >= 8', 'hypothesis']}
+        ),
+        (
             {'extras_require': {'extra1': ['foobar<=3.0, >= 2.1']}},
             {'build_requires': ['setuptools', 'wheel'],
              'extras_require': {'extra1': ['foobar >= 2.1']}}
