@@ -27,7 +27,26 @@ For further information concerning requirements (and markers), see `PEP 508
 
 from typing import List, Optional  # noqa: F401, pylint: disable=unused-import
 
-from packaging.requirements import Requirement
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
+
+
+def _pytest_from_dev_group(groups):
+    """Pick out pytest and its plugins without pulling in unrelated dev tools."""
+    requirements = []
+    for group, entries in groups.items():
+        if group.lower() != 'dev':
+            continue
+        for entry in entries:
+            if not isinstance(entry, str):  # PEP 735 group include
+                continue
+            try:
+                name = canonicalize_name(Requirement(entry).name)
+            except InvalidRequirement:
+                continue
+            if name == 'pytest' or name.startswith('pytest-'):
+                requirements.append(entry)
+    return requirements
 
 
 def _requirement_filter_by_marker(req):

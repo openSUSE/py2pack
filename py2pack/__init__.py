@@ -187,7 +187,8 @@ def _canonicalize_setup_data(data):
         get_pyproject_table(data, "project.optional-dependencies.test") or
         get_pyproject_table(data, "tool.flit.metadata.requires-extra.test") or
         get_pyproject_table(data, "tool.poetry.group.test.dependencies") or
-        data.get("tests_require", None))
+        data.get("tests_require") or
+        py2pack.requires._pytest_from_dev_group(data.get("dependency-groups", {})))
     if tests_require:
         # Setuptools: tests_require may be a string, convert to list of strings:
         if isinstance(tests_require, str):
