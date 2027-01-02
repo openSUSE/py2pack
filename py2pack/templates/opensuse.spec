@@ -35,9 +35,11 @@ License:        {{ license }}
 URL:            {{ home_page }}
 Source:         {{ source_url|replace(version, '%{version}') }}
 BuildRequires:  python-rpm-macros
-{%- set build_requires_plus_pip = ((build_requires if build_requires and build_requires is not none else []) +
-                                   ['pip']) %}
-{%- for req in build_requires_plus_pip |sort %}
+{%- set build_requires = build_requires or [] %}
+{%- if has_ext_modules and 'devel' not in build_requires %}
+{%- set build_requires = build_requires + ['devel'] %}
+{%- endif %}
+{%- for req in (build_requires + ['pip']) |sort %}
 BuildRequires:  %{python_module {{ req }}}
 {%- endfor %}
 {%- if (install_requires and install_requires is not none) or (tests_require and tests_require is not none) %}

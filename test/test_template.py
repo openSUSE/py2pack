@@ -85,3 +85,17 @@ def test_template(tmpdir, template, fetch_tarball, project, version):
     required = required.replace('__USER__', username, 1)
     required = required.replace('__YEAR__', str(datetime.date.today().year), 1)
     assert written_spec == required, filehandle
+
+
+@pytest.mark.parametrize('has_ext_modules, build_requires, expected', [
+    (True, ['setuptools'], 1),
+    (False, ['setuptools'], 0),
+    (True, ['setuptools', 'devel'], 1),
+])
+def test_opensuse_python_headers(has_ext_modules, build_requires, expected):
+    env = py2pack._prepare_template_env(py2pack._get_template_dirs())
+    spec = env.get_template('opensuse.spec').render(
+        name='example', version='1.0', source_url='example-1.0.tar.gz',
+        has_ext_modules=has_ext_modules, build_requires=build_requires)
+
+    assert spec.splitlines().count('BuildRequires:  %{python_module devel}') == expected
